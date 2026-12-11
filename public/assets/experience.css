@@ -175,6 +175,7 @@ html[data-theme=dark] .faq-cta{background:var(--surface-raised)}
 .job-card .course-top{min-height:190px}
 .job-card .course-body{display:flex;flex:1;flex-direction:column}
 .job-card .course-body>p{flex:1}
+.job-card .job-apply-button{align-self:flex-start;margin-top:18px}
 .job-card .course-top-title{max-width:22ch}
 .job-detail-intro{max-width:960px}
 .job-detail-intro>p{max-width:760px}
@@ -188,4 +189,15 @@ html[data-theme=dark] .faq-cta{background:var(--surface-raised)}
 .job-editor{max-width:1000px}
 .status.closed{background:#e8e9ec;color:#4d5360}
 html[data-theme=dark] .status.closed{background:#303a48;color:#d4dbe5}
-@media(max-width:760px){.job-detail-grid{grid-template-columns:1fr}.job-apply{position:static}}
+.job-application-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,.55fr);gap:28px;align-items:start}
+.job-application-form{max-width:820px;margin:0}
+.job-application-heading{margin-bottom:25px}
+.job-application-heading h2,.job-application-aside h2{font-size:1.7rem;margin:10px 0}
+.job-application-heading p,.job-application-aside p{color:var(--muted)}
+.job-application-aside{padding:25px;border:1px solid var(--line);border-radius:14px;background:var(--surface-raised)}
+.job-application-aside .text-link{display:inline-block;margin-top:12px}
+.job-application-captcha{margin:22px 0}
+.applicant-card .admin-heading{margin-bottom:18px}
+.applicant-card h2{margin:8px 0}
+.applicant-contact{overflow-wrap:anywhere}
+@media(max-width:760px){.job-detail-grid,.job-application-wrap{grid-template-columns:1fr}.job-apply{position:static}}

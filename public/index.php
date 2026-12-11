@@ -18,7 +18,7 @@ header('Referrer-Policy: strict-origin-when-cross-origin');
 header('X-Frame-Options: SAMEORIGIN');
 $path=rawurldecode(parse_url($_SERVER['REQUEST_URI'],PHP_URL_PATH)?:'/');
 define('CSP_NONCE',base64_encode(random_bytes(24)));
-$privatePage=str_starts_with($path,'/admin')||str_starts_with($path,'/verify-certificate');
+$privatePage=str_starts_with($path,'/admin')||str_starts_with($path,'/verify-certificate')||preg_match('~^/jobs/[a-z0-9-]+/apply$~',$path)===1;
 $googlePolicy=$privatePage ? '' : " 'nonce-".CSP_NONCE."' https://www.googletagmanager.com";
 $googleImages=$privatePage ? '' : ' https://www.googletagmanager.com https://*.google-analytics.com';
 $googleConnections=$privatePage ? '' : ' https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com';
@@ -28,7 +28,7 @@ header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
 if(str_starts_with(base_url(),'https://')) header('Strict-Transport-Security: max-age=31536000');
 if($path!=='/'&&str_ends_with($path,'/')) { header('Location: '.url(rtrim($path,'/')),true,301); exit; }
 $method=$_SERVER['REQUEST_METHOD'];
-require ROOT.'/app/layout.php'; require ROOT.'/app/pages.php'; require ROOT.'/app/admin.php'; require ROOT.'/app/jobs.php'; require ROOT.'/app/certificates.php'; require ROOT.'/app/contact-security.php'; require ROOT.'/app/sitemap.php'; require ROOT.'/app/indexnow.php';
+require ROOT.'/app/layout.php'; require ROOT.'/app/pages.php'; require ROOT.'/app/admin.php'; require ROOT.'/app/jobs.php'; require ROOT.'/app/job-applications.php'; require ROOT.'/app/certificates.php'; require ROOT.'/app/contact-security.php'; require ROOT.'/app/sitemap.php'; require ROOT.'/app/indexnow.php';
 function rate_limit(string $kind,int $limit,int $window): bool {
  $bucket=$kind.':'.hash('sha256',$_SERVER['REMOTE_ADDR']??'unknown');
  query('DELETE FROM mmsei_attempts WHERE occurred_at<?',[time()-86400]);
@@ -78,6 +78,7 @@ try {
    } admin_login(); exit;
   }
   require_admin();
+  if($method==='GET'&&$path==='/admin/applications/cv') download_job_cv((int)($_GET['id']??0));
   if($method==='POST') {
    if($path==='/admin/logout') { $_SESSION=[]; session_destroy(); redirect('/admin/login'); }
    if($path==='/admin/upload') {
@@ -141,6 +142,8 @@ try {
     flash($job['status']==='published'?($job['published_at']>date('Y-m-d H:i:s')?'Job saved and scheduled.':'Job published.'):($job['status']==='closed'?'Job closed and removed from the public listings.':'Job saved as a draft.')); redirect('/admin/jobs/edit?id='.$id);
    }
    if($path==='/admin/jobs/delete') { query('DELETE FROM mmsei_jobs WHERE id=?',[(int)($_POST['id']??0)]); flash('Job posting deleted.'); redirect('/admin/jobs'); }
+   if($path==='/admin/applications/update') { $status=(string)($_POST['status']??''); if(in_array($status,['new','reviewing','shortlisted','rejected','hired'],true)) query('UPDATE mmsei_job_applications SET status=? WHERE id=?',[$status,(int)($_POST['id']??0)]); flash('Job application updated.'); redirect('/admin/applications'); }
+   if($path==='/admin/applications/delete') { delete_job_application((int)($_POST['id']??0)); flash('Job application and CV deleted.'); redirect('/admin/applications'); }
    if($path==='/admin/courses/save') {
     $c=post_fields(['title','slug','category','level','summary','curriculum','project','benefit','icon','duration','fee']); $c['id']=(int)($_POST['id']??0); $c['visible']=isset($_POST['visible'])?1:0; $c['sort_order']=(int)($_POST['sort_order']??0); $c['slug']=slug($c['slug']?:$c['title']); $c['curriculum']=implode('|',array_filter(array_map('trim',preg_split('/\r?\n/',$c['curriculum']))));
     $error=''; foreach(['title'=>190,'slug'=>190,'category'=>80,'level'=>40,'summary'=>1000,'curriculum'=>5000,'project'=>2000,'benefit'=>2000] as $key=>$max) if(!$c[$key]||mb_strlen($c[$key])>$max) $error='Complete all course fields within the allowed length.';
@@ -167,10 +170,34 @@ try {
   elseif($path==='/admin/jobs') admin_jobs();
   elseif($path==='/admin/jobs/new') job_editor();
   elseif($path==='/admin/jobs/edit') { $job=isset($_GET['id'])?query('SELECT * FROM mmsei_jobs WHERE id=?',[(int)$_GET['id']])->fetch():null; if(isset($_GET['id'])&&!$job) not_found(); else job_editor($job); }
+  elseif($path==='/admin/applications') admin_job_applications();
   elseif($path==='/admin/courses/edit') { $c=isset($_GET['id'])?query('SELECT * FROM mmsei_courses WHERE id=?',[(int)$_GET['id']])->fetch():null; if(isset($_GET['id'])&&!$c) not_found(); else course_editor($c); }
   elseif($path==='/admin/enquiries') admin_enquiries();
   elseif($path==='/admin/settings') admin_settings();
   else not_found(); exit;
+ }
+ if($method==='POST'&&preg_match('~^/jobs/([a-z0-9-]+)/apply$~',$path,$applicationMatch)) {
+  $job=query("SELECT * FROM mmsei_jobs WHERE slug=? AND status='published' AND published_at<=? AND (deadline='' OR deadline>=?)",[$applicationMatch[1],date('Y-m-d H:i:s'),date('Y-m-d')])->fetch();
+  if(!$job) { not_found(); exit; }
+  $values=post_fields(['name','phone','email']); $errors=[];
+  if(!empty($_POST['website'])) { flash('Your application has been received.'); redirect('/jobs/'.$job['slug'].'/apply'); }
+  if(!rate_limit('job-application',8,3600)) { http_response_code(429); header('Retry-After: 3600'); job_application_page($job,['Too many applications were submitted from this connection. Please try again later.'],$values); exit; }
+  if(!verify_contact_captcha($_POST['captcha_id']??null,$_POST['captcha_answer']??null)) $errors[]='Please answer the new quick maths question below. The previous answer was incorrect, missing, or expired.';
+  if(!$values['name']||mb_strlen($values['name'])>120) $errors[]='Enter your name (up to 120 characters).';
+  if(strlen($values['phone'])>40||!preg_match('/^[+()0-9\s.-]{5,40}$/',$values['phone'])) $errors[]='Enter a valid phone number.';
+  if(!filter_var($values['email'],FILTER_VALIDATE_EMAIL)||strlen($values['email'])>190) $errors[]='Enter a valid email address.';
+  if(($_POST['consent']??'')!=='1') $errors[]='Please agree to the application privacy terms.';
+  $file=is_array($_FILES['cv']??null)?$_FILES['cv']:[];
+  if($file) { $fileError=validate_job_cv_upload($file); if($fileError) $errors[]=$fileError; }
+  else $errors[]='Choose a CV file to upload.';
+  if($errors) { http_response_code(422); job_application_page($job,$errors,$values); exit; }
+  $stillOpen=query("SELECT id FROM mmsei_jobs WHERE id=? AND status='published' AND published_at<=? AND (deadline='' OR deadline>=?)",[$job['id'],date('Y-m-d H:i:s'),date('Y-m-d')])->fetch();
+  if(!$stillOpen) { not_found(); exit; }
+  [$storageName,$originalName,$mime,$savedPath]=save_job_cv($file);
+  try {
+   query('INSERT INTO mmsei_job_applications (job_id,job_title,name,phone,email,cv_storage_name,cv_original_name,cv_mime,status,created_at) VALUES (?,?,?,?,?,?,?,?,?,?)',[(int)$job['id'],$job['title'],$values['name'],$values['phone'],$values['email'],$storageName,$originalName,$mime,'new',date('Y-m-d H:i:s')]);
+  } catch(Throwable $saveError) { @unlink($savedPath); throw $saveError; }
+  flash('Thank you, '.$values['name'].'. Your application has been submitted.'); redirect('/jobs/'.$job['slug'].'/apply');
  }
  if($method==='POST'&&$path==='/contact') {
   $input=post_fields(['name','email','phone','course','message','consent']); $errors=[];
@@ -192,6 +219,7 @@ try {
  match($path){'/'=>home_page(),'/courses'=>courses_page(),'/about'=>about_page(),'/blog'=>blog_page(),'/faq'=>faq_page(),'/jobs'=>jobs_page(),'/contact'=>contact_page(),'/privacy'=>privacy_page(),default=>(function()use($path){
   if(preg_match('~^/courses/([a-z0-9-]+)$~',$path,$m)) {$c=query('SELECT * FROM mmsei_courses WHERE slug=? AND visible=1',[$m[1]])->fetch();$c?course_page($c):not_found();}
   elseif(preg_match('~^/blog/([a-z0-9-]+)$~',$path,$m)) {$p=query("SELECT * FROM mmsei_posts WHERE slug=? AND status='published' AND published_at<=?",[$m[1],date('Y-m-d H:i:s')])->fetch();$p?article_page($p):not_found();}
+  elseif(preg_match('~^/jobs/([a-z0-9-]+)/apply$~',$path,$m)) {$job=query("SELECT * FROM mmsei_jobs WHERE slug=? AND status='published' AND published_at<=? AND (deadline='' OR deadline>=?)",[$m[1],date('Y-m-d H:i:s'),date('Y-m-d')])->fetch();$job?job_application_page($job):not_found();}
   elseif(preg_match('~^/jobs/([a-z0-9-]+)$~',$path,$m)) {$job=query("SELECT * FROM mmsei_jobs WHERE slug=? AND status='published' AND published_at<=? AND (deadline='' OR deadline>=?)",[$m[1],date('Y-m-d H:i:s'),date('Y-m-d')])->fetch();$job?job_page($job):not_found();}
   else not_found();
  })()};

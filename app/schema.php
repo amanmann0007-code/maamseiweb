@@ -12,6 +12,7 @@ function mmsei_ensure_schema(): void {
     }
     // Keep feature tables current for databases created by earlier releases.
     mmsei_ensure_jobs_table();
+    mmsei_ensure_job_applications_table();
     if ($n >= 6) return;
     mmsei_install_schema();
 }
@@ -32,6 +33,7 @@ function mmsei_install_schema(): void {
         db()->exec("CREATE TABLE IF NOT EXISTS mmsei_$table ($columns)$suffix");
     }
     mmsei_ensure_jobs_table();
+    mmsei_ensure_job_applications_table();
     if (!(int)query('SELECT COUNT(*) FROM mmsei_courses')->fetchColumn()) {
         foreach (require ROOT . '/app/catalogue.php' as $i => $c) {
             query('INSERT INTO mmsei_courses (slug,title,category,level,summary,curriculum,project,benefit,icon,sort_order,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)', [slug($c[0]), $c[0], $c[1], $c[2], $c[3], $c[4], $c[5], $c[6], $c[7], $i, date('Y-m-d H:i:s')]);
@@ -49,4 +51,11 @@ function mmsei_ensure_jobs_table(): void {
     $id = $sqlite ? 'INTEGER PRIMARY KEY AUTOINCREMENT' : 'INT AUTO_INCREMENT PRIMARY KEY';
     $suffix = $sqlite ? '' : ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
     db()->exec("CREATE TABLE IF NOT EXISTS mmsei_jobs (id $id, slug VARCHAR(190) NOT NULL UNIQUE, title VARCHAR(190) NOT NULL, summary TEXT NOT NULL, description TEXT NOT NULL, location VARCHAR(190) NOT NULL, employment_type VARCHAR(30) NOT NULL, work_mode VARCHAR(20) NOT NULL, salary_text VARCHAR(190) NOT NULL DEFAULT '', application_url VARCHAR(500) NOT NULL DEFAULT '', deadline VARCHAR(10) NOT NULL DEFAULT '', status VARCHAR(20) NOT NULL DEFAULT 'draft', published_at VARCHAR(30) NOT NULL, created_at VARCHAR(30) NOT NULL, updated_at VARCHAR(30) NOT NULL)$suffix");
+}
+
+function mmsei_ensure_job_applications_table(): void {
+    $sqlite = env('DB_DRIVER') === 'sqlite';
+    $id = $sqlite ? 'INTEGER PRIMARY KEY AUTOINCREMENT' : 'INT AUTO_INCREMENT PRIMARY KEY';
+    $suffix = $sqlite ? '' : ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
+    db()->exec("CREATE TABLE IF NOT EXISTS mmsei_job_applications (id $id, job_id INT NOT NULL, job_title VARCHAR(190) NOT NULL, name VARCHAR(120) NOT NULL, phone VARCHAR(40) NOT NULL, email VARCHAR(190) NOT NULL, cv_storage_name VARCHAR(80) NOT NULL, cv_original_name VARCHAR(255) NOT NULL, cv_mime VARCHAR(100) NOT NULL, status VARCHAR(20) NOT NULL DEFAULT 'new', created_at VARCHAR(30) NOT NULL)$suffix");
 }
