@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+/storage/*
+!/storage/.gitkeep
+/public/uploads/*
+!/public/uploads/.gitkeep
+!/public/uploads/.htaccess
+!/public/uploads/web.config
+/release/
+*.log

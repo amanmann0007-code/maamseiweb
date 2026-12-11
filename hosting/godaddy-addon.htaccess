@@ -1,0 +1,25 @@
+# Install ONLY as public_html/maanmsei.com/.htaccess when that folder is the
+# domain's active document root and contains app/, public/, storage/, and .env.
+# Do not put this in the shared public_html folder.
+Options -Indexes
+Require all granted
+DirectoryIndex index.php
+
+<FilesMatch "(?i)(^\.|\.(env|ini|log|sql|sqlite|sqlite3|bak|zip|tar|gz|7z)$)">
+    Require all denied
+</FilesMatch>
+
+RewriteEngine On
+
+# Keep application code, credentials, maintenance scripts, and backups private.
+RewriteRule (^|/)\. - [F,L]
+RewriteRule ^(?:app|storage|scripts|tests|release|hosting|vendor|node_modules)(?:/|$) - [F,L,NC]
+RewriteRule ^(?:README\.md|GODADDY-INSTALL\.md|router\.php|composer\.(?:json|lock)|package(?:-lock)?\.json)$ - [F,L,NC]
+
+# Internal requests already inside public/ use that folder's own .htaccess.
+RewriteRule ^public(?:/|$) - [L]
+
+# Serve the homepage explicitly; route every other URL into the public folder.
+# There is deliberately no root-level "existing file" bypass.
+RewriteRule ^$ public/index.php [L]
+RewriteRule ^(.*)$ public/$1 [L]

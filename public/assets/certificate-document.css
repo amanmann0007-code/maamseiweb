@@ -1,0 +1,23 @@
+@page{size:A4 landscape;margin:0}
+html,body{margin:0;padding:0;background:#edf0f4;color:#173c6a;font-family:'DejaVu Sans',Arial,sans-serif}
+.certificate-canvas{position:relative;overflow:hidden;margin:0 auto;background:white}
+.certificate-sheet{position:relative;width:1122px;height:794px;background:#fff;overflow:hidden;transform-origin:top left;color:#173c6a}
+.certificate-border{position:absolute;pointer-events:none}
+.border-outer{left:8px;right:8px;top:8px;bottom:8px;border:4px double #be943b}
+.border-inner{left:30px;right:30px;top:30px;bottom:30px;border:1px solid #d9b85b}
+.certificate-logo{position:absolute;left:511px;top:70px;width:100px;height:100px}
+.certificate-institute{position:absolute;left:60px;right:60px;top:180px;text-align:center;font-size:13px;letter-spacing:2px;font-weight:bold;color:#415775}
+.certificate-title{position:absolute;left:60px;right:60px;top:218px;text-align:center;font-family:'DejaVu Serif',Georgia,serif;font-size:43px;letter-spacing:3px;line-height:1.1;margin:0;color:#173c6a}
+.certificate-subtitle{position:absolute;left:60px;right:60px;top:274px;text-align:center;font-size:14px;letter-spacing:4px;color:#a77a21}
+.certificate-number{position:absolute;top:299px;right:85px;font-family:'DejaVu Serif',Georgia,serif;font-size:10px;color:#415775}
+.certificate-intro{position:absolute;left:60px;right:60px;top:340px;font-size:13px;text-align:center;color:#627089;margin:0}
+.certificate-name{position:absolute;left:80px;right:80px;top:366px;text-align:center;font-family:'DejaVu Serif',Georgia,serif;line-height:1.25;margin:0;color:#173c6a;overflow-wrap:break-word}
+.certificate-parent{position:absolute;left:80px;right:80px;top:416px;text-align:center;font-size:13px;margin:0;color:#627089}
+.certificate-completion{position:absolute;top:460px;left:125px;width:872px;margin:0;text-align:center;font-family:'DejaVu Serif',Georgia,serif;font-size:18px;line-height:1.7;color:#17233a}
+.certificate-completion strong{color:#173c6a}.certificate-grade{position:absolute;top:551px;left:491px;width:138px;padding:8px 0;border:1px solid #c49a45;text-align:center;font-size:16px;color:#173c6a}
+.certificate-issuer{position:absolute;left:86px;bottom:84px;width:245px;border-top:1px solid #9ca9bb;padding-top:9px;font-size:13px}
+.certificate-issuer strong,.certificate-issuer span{display:block}.certificate-issuer span{font-size:10px;color:#415775;margin-top:3px}
+.certificate-qr{position:absolute;left:590px;bottom:83px;width:100px;text-align:center}.certificate-qr img{width:100px;height:100px;display:block}.certificate-qr span{display:block;font-size:7px;letter-spacing:1px;color:#415775;margin-top:3px}
+.certificate-issued{position:absolute;right:86px;bottom:85px;font-size:9px;color:#415775}
+.certificate-signature{position:absolute;left:86px;top:726px;width:950px;font-size:8px;color:#627089;letter-spacing:.15px;overflow-wrap:break-word}
+@media print{html,body{background:#fff}.certificate-canvas{width:1122px!important;height:794px!important;overflow:visible}.certificate-sheet{transform:none!important;page-break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact}}

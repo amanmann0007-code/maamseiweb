@@ -1,0 +1,16 @@
+FIX FOR A DOMAIN ROOTED AT public_html/maanmsei.com
+
+Use this only if maanmsei.com contains app/, public/, scripts/, storage/, and .env.
+
+1. Open cPanel File Manager and enable Settings > Show Hidden Files.
+2. Go to public_html/maanmsei.com (NOT the shared public_html folder).
+3. Back up the existing .htaccess outside the public web folders.
+4. Upload godaddy-addon.htaccess into public_html/maanmsei.com and rename it .htaccess, replacing only that domain folder's .htaccess.
+5. Keep public_html/maanmsei.com/public/.htaccess in place. Do not change .env.
+6. Open https://maanmsei.com/ and https://maanmsei.com/assets/logo.png.
+
+The domain can remain rooted at public_html/maanmsei.com. The rule routes public URLs into public/ internally, without displaying /public in the address. Application folders, dotfiles, database dumps, and archives remain blocked.
+
+Do not also apply the separate maan-private/public_html package layout. This fix is for the original all-in-one domain folder layout only.
+
+If the homepage still returns 403 but https://maanmsei.com/public/assets/logo.png works, inspect cPanel > Metrics > Errors after the request. Confirm Cloudflare's DNS record targets the current GoDaddy server. Keep shared public_html access rules and other websites unchanged.

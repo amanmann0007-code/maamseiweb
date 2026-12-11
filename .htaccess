@@ -1,0 +1,21 @@
+Options -Indexes
+Require all granted
+DirectoryIndex index.php
+
+<FilesMatch "(?i)(^\.|\.(env|ini|log|sql|sqlite|sqlite3|bak|zip|tar|gz|7z)$)">
+    Require all denied
+</FilesMatch>
+
+RewriteEngine On
+
+# Protect private files and application folders.
+RewriteRule (^|/)\. - [F,L]
+RewriteRule ^(?:app|storage|scripts|tests|release|hosting|vendor|node_modules)(?:/|$) - [F,L,NC]
+RewriteRule ^(?:README\.md|GODADDY-INSTALL\.md|router\.php|composer\.(?:json|lock)|package(?:-lock)?\.json)$ - [F,L,NC]
+
+# Let public/ use its own routing rules.
+RewriteRule ^public(?:/|$) - [L]
+
+# Route website requests into public/.
+RewriteRule ^$ public/index.php [L]
+RewriteRule ^(.*)$ public/$1 [L]
