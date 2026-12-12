@@ -171,6 +171,13 @@ html[data-theme=dark] .path-card .number{color:#a5b5cc}
 .faq-cta h2{font-size:1.6rem;margin-bottom:12px}
 .faq-cta p{color:var(--muted);margin-bottom:20px}
 html[data-theme=dark] .faq-cta{background:var(--surface-raised)}
+.footer-social{margin-top:24px}
+.footer-social h2{font-size:.82rem;letter-spacing:.08em;color:#fff;margin:0 0 12px}
+.social-links{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.social-links li{list-style:none}
+.social-links a{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:7px 10px;border:1px solid #ffffff45;border-radius:999px;color:#f9fcff;font-size:.75rem;line-height:1.2}
+.social-links a:hover{background:var(--gold);border-color:var(--gold);color:var(--navy);transform:translateY(-2px)}
+.social-links svg{flex:none}
 .job-grid{align-items:stretch}
 .job-card .course-top{min-height:190px}
 .job-card .course-body{display:flex;flex:1;flex-direction:column}

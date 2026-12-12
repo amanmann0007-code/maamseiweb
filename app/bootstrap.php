@@ -82,6 +82,14 @@ function google_profile_url(): string {
     $value=setting('google_profile_url'); $parts=parse_url($value);
     return ($parts['scheme']??'')==='https' && in_array(strtolower($parts['host']??''),['share.google','www.google.com','maps.google.com','maps.app.goo.gl','g.page'],true) ? $value : '';
 }
+function social_profiles(): array {
+    return [
+        ['name'=>'Facebook','url'=>'https://www.facebook.com/profile.php?id=61597133142580','icon'=>'facebook'],
+        ['name'=>'LinkedIn','url'=>'https://www.linkedin.com/company/maan-multi-skill-education-institute/','icon'=>'linkedin'],
+        ['name'=>'Instagram','url'=>'https://www.instagram.com/maanmsei/','icon'=>'instagram'],
+        ['name'=>'YouTube','url'=>'https://www.youtube.com/@MAANMULTISKILLEDUCATIONINSTITU','icon'=>'youtube'],
+    ];
+}
 function maps_directions_url(): string { return 'https://www.google.com/maps/dir/?api=1&destination='.rawurlencode('MAAN MULTI SKILL EDUCATION INSTITUTE, '.setting('address')); }
 function csrf(): string { return '<input type="hidden" name="csrf" value="' . e($_SESSION['csrf']) . '">'; }
 function verify_csrf(): void {
@@ -126,6 +134,15 @@ function cover_color(string $category): string { return ['Foundations'=>'blue','
 function icon(string $type = 'code'): string {
     $paths = ['phone'=>'<path d="M5 3h4l2 5-3 2a15 15 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2C9 21 3 15 3 5a2 2 0 0 1 2-2Z"/>','mail'=>'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 6 9 7 9-7"/>','chat'=>'<path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-5.5A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8 11h8m-8 4h5"/>','pin'=>'<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/>','lock'=>'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/>','code'=>'<path d="m8 8-4 4 4 4m8-8 4 4-4 4M14 5l-4 14"/>','grid'=>'<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/>','book'=>'<path d="M12 6v14M3 4c4 0 6 0 9 2 3-2 5-2 9-2v14c-4 0-6 0-9 2-3-2-5-2-9-2z"/>','check'=>'<path d="m5 12 4 4L19 6"/>','screen'=>'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/>','spark'=>'<path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/>'];
     return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . ($paths[$type] ?? $paths['code']) . '</svg>';
+}
+function social_icon(string $type): string {
+    $paths = [
+        'facebook'=>'<path d="M13.5 21v-8h2.7l.4-3h-3.1V8.1c0-.9.3-1.5 1.6-1.5h1.7V3.9c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3V10H7.3v3h2.8v8z"/>',
+        'linkedin'=>'<path d="M5 8.5H2V21h3zM3.5 3a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6ZM21 13.3c0-3.8-2-5.6-4.6-5.6a4 4 0 0 0-3.6 2V8.5h-3V21h3v-6.2c0-1.6.3-3.2 2.3-3.2s2 1.9 2 3.3V21h3z"/>',
+        'instagram'=>'<rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor" stroke="none"/>',
+        'youtube'=>'<path d="M22 12s0-3.3-.4-4.9a2.5 2.5 0 0 0-1.8-1.8C18.2 4.8 12 4.8 12 4.8s-6.2 0-7.8.5a2.5 2.5 0 0 0-1.8 1.8C2 8.7 2 12 2 12s0 3.3.4 4.9a2.5 2.5 0 0 0 1.8 1.8c1.6.5 7.8.5 7.8.5s6.2 0 7.8-.5a2.5 2.5 0 0 0 1.8-1.8C22 15.3 22 12 22 12Z"/><path d="m10 15.5 5-3.5-5-3.5z" fill="currentColor" stroke="none"/>',
+    ];
+    return '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">'.($paths[$type]??'').'</svg>';
 }
 
 function asset_url(string $file): string {
