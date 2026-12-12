@@ -108,8 +108,11 @@ html[data-motion=off],html[data-motion=reduced]{scroll-behavior:auto}
 .announcement .topbar-contact a{display:inline-flex;align-items:center;gap:8px;font-size:.78rem;color:#e5edf9;white-space:nowrap;min-height:24px}
 .announcement .topbar-contact .fa{color:#f6d27e;font-size:14px}
 .announcement .topbar-contact a:hover{color:#f6d27e}
+.announcement .topbar-contact a.social-topbar-link{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:1px solid #ffffff55;border-radius:50%;color:#f9fcff}
+.announcement .topbar-contact a.social-topbar-link svg{width:16px;height:16px}
+.announcement .topbar-contact a.social-topbar-link:hover{background:var(--gold);border-color:var(--gold);color:var(--navy)}
 @media(max-width:800px){.announcement .container{gap:10px;flex-wrap:wrap}.announcement-message{font-size:.61rem;letter-spacing:.1em}.topbar-contact{gap:15px}.announcement .topbar-contact a{font-size:.73rem}}
-@media(max-width:600px){.announcement .container{flex-direction:column;align-items:center;gap:3px;padding-top:8px;padding-bottom:8px}.topbar-contact{margin-left:0;justify-content:center;gap:18px}.announcement .topbar-contact a{font-size:.72rem}.announcement .topbar-contact a span{font-size:inherit;letter-spacing:0}.announcement-message{font-size:.57rem}}
+@media(max-width:600px){.announcement .container{flex-direction:column;align-items:center;gap:6px;padding-top:8px;padding-bottom:8px}.topbar-contact{margin-left:0;justify-content:center;gap:9px 12px}.announcement .topbar-contact a{display:inline-flex;font-size:.72rem}.announcement .topbar-contact a span{font-size:inherit;letter-spacing:0}.announcement .topbar-contact a.social-topbar-link{width:30px;height:30px}.announcement-message{font-size:.57rem}}
 @media(max-width:600px){.motion[data-motion=full] .reveal[data-reveal=left],.motion[data-motion=full] .reveal[data-reveal=right]{transform:translateY(48px)}.motion[data-motion=full] .reveal[data-reveal=left].in-view,.motion[data-motion=full] .reveal[data-reveal=right].in-view{transform:none}}
 
 /* Pa11y/WCAG AA contrast fixes for section labels and decorative text. */
