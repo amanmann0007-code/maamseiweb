@@ -91,6 +91,7 @@ function social_profiles(): array {
     ];
 }
 function maps_directions_url(): string { return 'https://www.google.com/maps/dir/?api=1&destination='.rawurlencode('MAAN MULTI SKILL EDUCATION INSTITUTE, '.setting('address')); }
+function maps_embed_url(): string { return 'https://www.google.com/maps?q='.rawurlencode('MAAN MULTI SKILL EDUCATION INSTITUTE, '.setting('address')).'&output=embed'; }
 function csrf(): string { return '<input type="hidden" name="csrf" value="' . e($_SESSION['csrf']) . '">'; }
 function verify_csrf(): void {
     if (!hash_equals($_SESSION['csrf'], (string)($_POST['csrf'] ?? ''))) { http_response_code(403); exit('Your session expired. Reload this page and try again.'); }

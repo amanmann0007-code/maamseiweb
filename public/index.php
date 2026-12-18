@@ -22,7 +22,7 @@ $privatePage=str_starts_with($path,'/admin')||str_starts_with($path,'/verify-cer
 $googlePolicy=$privatePage ? '' : " 'nonce-".CSP_NONCE."' https://www.googletagmanager.com";
 $googleImages=$privatePage ? '' : ' https://www.googletagmanager.com https://*.google-analytics.com';
 $googleConnections=$privatePage ? '' : ' https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com';
-$googleFrames=$privatePage ? '' : ' https://www.googletagmanager.com';
+$googleFrames=$privatePage ? '' : ' https://www.googletagmanager.com https://www.google.com';
 header("Content-Security-Policy: default-src 'self'; script-src 'self'{$googlePolicy}; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:{$googleImages}; connect-src 'self'{$googleConnections}; frame-src 'self'{$googleFrames}; frame-ancestors 'self'; form-action 'self'; base-uri 'self'; object-src 'none'");
 header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
 if(str_starts_with(base_url(),'https://')) header('Strict-Transport-Security: max-age=31536000');
