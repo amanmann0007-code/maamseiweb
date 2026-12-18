@@ -14,8 +14,15 @@ function mmsei_ensure_schema(): void {
     mmsei_ensure_jobs_table();
     mmsei_ensure_job_applications_table();
     mmsei_ensure_offers_table();
-    if ($n >= 6) return;
-    mmsei_install_schema();
+    if ($n < 6) mmsei_install_schema();
+    // Migrate the previously configured Google Business Profile URL to the
+    // current listing, while preserving any custom URL saved by an admin.
+    query('UPDATE mmsei_settings SET value=? WHERE name=? AND value IN (?,?)', [
+        'https://share.google/6iZ7FAHZSa6CjwYcz',
+        'google_profile_url',
+        '',
+        'https://share.google/8184Dcvg7KukVmYRI',
+    ]);
 }
 
 function mmsei_install_schema(): void {
