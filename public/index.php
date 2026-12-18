@@ -28,7 +28,7 @@ header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
 if(str_starts_with(base_url(),'https://')) header('Strict-Transport-Security: max-age=31536000');
 if($path!=='/'&&str_ends_with($path,'/')) { header('Location: '.url(rtrim($path,'/')),true,301); exit; }
 $method=$_SERVER['REQUEST_METHOD'];
-require ROOT.'/app/layout.php'; require ROOT.'/app/pages.php'; require ROOT.'/app/admin.php'; require ROOT.'/app/jobs.php'; require ROOT.'/app/job-applications.php'; require ROOT.'/app/certificates.php'; require ROOT.'/app/contact-security.php'; require ROOT.'/app/sitemap.php'; require ROOT.'/app/indexnow.php';
+require ROOT.'/app/promotions.php'; require ROOT.'/app/layout.php'; require ROOT.'/app/pages.php'; require ROOT.'/app/admin.php'; require ROOT.'/app/jobs.php'; require ROOT.'/app/job-applications.php'; require ROOT.'/app/certificates.php'; require ROOT.'/app/contact-security.php'; require ROOT.'/app/sitemap.php'; require ROOT.'/app/indexnow.php';
 function rate_limit(string $kind,int $limit,int $window): bool {
  $bucket=$kind.':'.hash('sha256',$_SERVER['REMOTE_ADDR']??'unknown');
  query('DELETE FROM mmsei_attempts WHERE occurred_at<?',[time()-86400]);
@@ -95,6 +95,8 @@ try {
      echo json_encode(['url'=>'/uploads/'.$filename]);
     } catch(RuntimeException $ex) { http_response_code(422); echo json_encode(['error'=>$ex->getMessage()]); } exit;
    }
+   if($path==='/admin/offers/save') save_offer_request();
+   if($path==='/admin/offers/delete') { query('DELETE FROM mmsei_offers WHERE id=?',[(int)($_POST['id']??0)]); flash('Offer deleted.'); redirect('/admin/offers'); }
    if($path==='/admin/posts/save') {
     $p=post_fields(['title','slug','body','excerpt','seo_title','seo_description','keyword','category','author','status','published_at','cover','cover_alt']); $p['id']=(int)($_POST['id']??0); $errors=[];
     if(!$p['title']||mb_strlen($p['title'])>190) $errors[]='Enter a title of up to 190 characters.';
@@ -171,6 +173,9 @@ try {
   elseif($path==='/admin/jobs/new') job_editor();
   elseif($path==='/admin/jobs/edit') { $job=isset($_GET['id'])?query('SELECT * FROM mmsei_jobs WHERE id=?',[(int)$_GET['id']])->fetch():null; if(isset($_GET['id'])&&!$job) not_found(); else job_editor($job); }
   elseif($path==='/admin/applications') admin_job_applications();
+  elseif($path==='/admin/offers') admin_offers();
+  elseif($path==='/admin/offers/new') offer_editor();
+  elseif($path==='/admin/offers/edit') { $offer=isset($_GET['id'])?query('SELECT * FROM mmsei_offers WHERE id=?',[(int)$_GET['id']])->fetch():null; if(isset($_GET['id'])&&!$offer) not_found(); else offer_editor($offer); }
   elseif($path==='/admin/courses/edit') { $c=isset($_GET['id'])?query('SELECT * FROM mmsei_courses WHERE id=?',[(int)$_GET['id']])->fetch():null; if(isset($_GET['id'])&&!$c) not_found(); else course_editor($c); }
   elseif($path==='/admin/enquiries') admin_enquiries();
   elseif($path==='/admin/settings') admin_settings();
@@ -205,8 +210,8 @@ try {
   if(!rate_limit('contact-submit',20,900)) {http_response_code(429);header('Retry-After: 900');contact_page(['Too many submission attempts. Please try again in 15 minutes.'],$input);exit;}
   if(!verify_contact_captcha($_POST['captcha_id']??null,$_POST['captcha_answer']??null)) $errors[]='Please answer the new quick maths question below. The previous answer was incorrect, missing, or expired.';
   if(!$input['name']||mb_strlen($input['name'])>120) $errors[]='Enter your name (up to 120 characters).';
-  if(!filter_var($input['email'],FILTER_VALIDATE_EMAIL)||strlen($input['email'])>190) $errors[]='Enter a valid email address.';
-  if(strlen($input['phone'])>40||($input['phone']&&!preg_match('/^[+()0-9\s.-]{5,40}$/',$input['phone']))) $errors[]='Check your phone number.';
+  if(($input['email']&&!filter_var($input['email'],FILTER_VALIDATE_EMAIL))||strlen($input['email'])>190) $errors[]='Enter a valid email address.';
+  if(strlen($input['phone'])>40||!preg_match('/^[+()0-9\s.-]{5,40}$/',$input['phone'])) $errors[]='Enter a valid phone number.';
   if(mb_strlen($input['message'])<10||mb_strlen($input['message'])>3000) $errors[]='Write a message between 10 and 3,000 characters.';
   if($input['consent']!=='1') $errors[]='Please agree to the enquiry privacy terms.';
   if($input['course']!=='Help me choose'&&!query('SELECT id FROM mmsei_courses WHERE title=? AND visible=1',[$input['course']])->fetch()) $errors[]='Choose a current course or Help me choose.';

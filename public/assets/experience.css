@@ -196,6 +196,40 @@ html[data-theme=dark] .faq-cta{background:var(--surface-raised)}
 .hero-slider-controls button:hover{background:#f6bc39;border-color:#f6bc39;color:#071b41}
 .hero-slider-controls [data-hero-toggle]{min-width:58px;font-size:.75rem}
 @media(prefers-reduced-motion:reduce){.hero-slider .hero-slide{transition:none}}
+.offer-marquee{overflow:hidden;background:linear-gradient(100deg,#071b41,#153e75 54%,#071b41);color:#fff;border-bottom:1px solid #d7a92e}
+.offer-marquee-link{display:flex;overflow:hidden;min-height:46px;align-items:center;color:#fff}
+.offer-marquee-link:hover{color:#fff}
+.offer-marquee-track{display:flex;width:max-content;flex:none;animation:offer-marquee-scroll 32s linear infinite}
+.offer-marquee-copy{display:flex;flex:none;align-items:center;gap:22px;padding:8px 24px;font-size:.83rem;white-space:nowrap}
+.offer-marquee-copy b{padding:4px 10px;border-radius:4px;background:#f6bc39;color:#071b41;font-size:.68rem;letter-spacing:.1em}
+.offer-marquee-copy>span:nth-of-type(1){color:#ffdb76;font-weight:800}
+.offer-marquee-copy strong{color:#fff;font-size:.78rem}
+.offer-marquee:hover .offer-marquee-track,.offer-marquee:focus-within .offer-marquee-track{animation-play-state:paused}
+@keyframes offer-marquee-scroll{to{transform:translateX(-50%)}}
+.offer-popup{position:fixed;inset:0;margin:auto;padding:0;width:min(500px,calc(100% - 32px));max-width:none;max-height:min(90dvh,650px);border:1px solid #e5ba52;border-radius:14px;background:#fff;color:var(--ink);box-shadow:0 24px 100px #071b4170;overflow:visible}
+.offer-popup::backdrop{background:#061633bd;backdrop-filter:blur(5px)}
+.offer-popup-content{position:relative;display:flex;min-height:min(500px,78dvh);flex-direction:column;align-items:center;justify-content:center;gap:13px;padding:50px 40px 40px;text-align:center;background:radial-gradient(circle at 50% 8%,#fff7df 0,#fff 48%,#f4f7fc 100%);border-radius:13px}
+.offer-popup-badge{display:inline-flex;align-items:center;justify-content:center;padding:7px 14px;border:1px solid #d1a52e;border-radius:999px;background:#fff4d4;color:#6c4c00;font-size:.7rem;font-weight:800;letter-spacing:.12em}
+.offer-popup .eyebrow{margin:0;color:#53627a;font-size:.67rem}
+.offer-popup-content h2{margin:0;color:#071b41;font-size:clamp(2.3rem,8vw,3.4rem);line-height:1.04;letter-spacing:-.06em}
+.offer-popup-content p{max-width:370px;margin:0 0 5px;color:#42516a;font-size:1rem}
+.offer-popup-content small{color:#5f6c7f;font-size:.75rem}
+.offer-popup-close{position:absolute;z-index:2;top:12px;right:12px;display:grid;width:42px;height:42px;place-items:center;border:1px solid #cbd4e1;border-radius:50%;background:#fff;color:#172643;font-size:1.7rem;line-height:1}
+.offer-popup-close:hover{background:#f1f4f8}
+.offer-editor{max-width:820px}
+.offer-toggles{display:grid;gap:4px;margin:15px 0 20px}
+.status.active{background:#dff1e6;color:#245f3f}
+.status.paused,.status.expired{background:#e8e9ec;color:#4d5360}
+.status.scheduled{background:#fff1d4;color:#80601d}
+html[data-theme=dark] .offer-popup-content{background:radial-gradient(circle at 50% 8%,#243750 0,#14253b 52%,#101b2d 100%)}
+html[data-theme=dark] .offer-popup-content h2{color:#fff}
+html[data-theme=dark] .offer-popup-content p,html[data-theme=dark] .offer-popup-content small,html[data-theme=dark] .offer-popup .eyebrow{color:#d2dcec}
+html[data-theme=dark] .offer-popup-close{background:#182a41;color:#f7f9fc;border-color:#60718b}
+html[data-theme=dark] .status.active{background:#153a2c;color:#b4e8cb}
+html[data-theme=dark] .status.paused,html[data-theme=dark] .status.expired{background:#303a48;color:#d4dbe5}
+html[data-theme=dark] .status.scheduled{background:#443720;color:#f1d18a}
+@media(max-width:600px){.offer-marquee-copy{gap:14px;padding-inline:16px;font-size:.75rem}.offer-popup-content{min-height:min(440px,78dvh);padding:48px 25px 30px}.offer-popup-content p{font-size:.94rem}}
+@media(prefers-reduced-motion:reduce){.offer-marquee-track{animation:none}.offer-marquee-copy[aria-hidden=true]{display:none}}
 .job-grid{align-items:stretch}
 .job-card .course-top{min-height:190px}
 .job-card .course-body{display:flex;flex:1;flex-direction:column}

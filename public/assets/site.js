@@ -33,6 +33,18 @@
   reduced.addEventListener?.('change',event=>{if(event.matches)setPlaying(false);else setPlaying(true)});
   schedule();
  }
+ const offerPopup=document.querySelector('[data-offer-popup]');
+ if(offerPopup){
+  const key=`maan-offer-popup-seen-${offerPopup.dataset.offerId}`;
+  let seen=false;try{seen=sessionStorage.getItem(key)==='1'}catch(_){}
+  const remember=()=>{try{sessionStorage.setItem(key,'1')}catch(_){}};
+  const dismiss=()=>{remember();if(offerPopup.open)offerPopup.close()};
+  offerPopup.querySelector('[data-offer-close]')?.addEventListener('click',dismiss);
+  offerPopup.querySelector('[data-offer-cta]')?.addEventListener('click',remember);
+  offerPopup.addEventListener('click',event=>{if(event.target===offerPopup)dismiss()});
+  offerPopup.addEventListener('close',remember);
+  if(!seen)window.setTimeout(()=>{if(!offerPopup.open){if(typeof offerPopup.showModal==='function')offerPopup.showModal();else offerPopup.setAttribute('open','')}},650);
+ }
  const courseForm=document.querySelector('#enquiry-form select[name="course"]');
  if(courseForm&&location.hash.startsWith('#course-')){const requested=location.hash.slice(8);const match=[...courseForm.options].find(option=>option.value&&slugify(option.value)===requested);if(match){courseForm.value=match.value;requestAnimationFrame(()=>document.querySelector('#enquiry-form')?.scrollIntoView({behavior:'smooth',block:'center'}));}}
  document.querySelectorAll('[data-confirm]').forEach(form=>form.addEventListener('submit',e=>{if(!confirm(form.dataset.confirm))e.preventDefault()}));

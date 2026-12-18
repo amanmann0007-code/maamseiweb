@@ -13,6 +13,7 @@ function mmsei_ensure_schema(): void {
     // Keep feature tables current for databases created by earlier releases.
     mmsei_ensure_jobs_table();
     mmsei_ensure_job_applications_table();
+    mmsei_ensure_offers_table();
     if ($n >= 6) return;
     mmsei_install_schema();
 }
@@ -34,6 +35,7 @@ function mmsei_install_schema(): void {
     }
     mmsei_ensure_jobs_table();
     mmsei_ensure_job_applications_table();
+    mmsei_ensure_offers_table();
     if (!(int)query('SELECT COUNT(*) FROM mmsei_courses')->fetchColumn()) {
         foreach (require ROOT . '/app/catalogue.php' as $i => $c) {
             query('INSERT INTO mmsei_courses (slug,title,category,level,summary,curriculum,project,benefit,icon,sort_order,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)', [slug($c[0]), $c[0], $c[1], $c[2], $c[3], $c[4], $c[5], $c[6], $c[7], $i, date('Y-m-d H:i:s')]);
@@ -58,4 +60,20 @@ function mmsei_ensure_job_applications_table(): void {
     $id = $sqlite ? 'INTEGER PRIMARY KEY AUTOINCREMENT' : 'INT AUTO_INCREMENT PRIMARY KEY';
     $suffix = $sqlite ? '' : ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
     db()->exec("CREATE TABLE IF NOT EXISTS mmsei_job_applications (id $id, job_id INT NOT NULL, job_title VARCHAR(190) NOT NULL, name VARCHAR(120) NOT NULL, phone VARCHAR(40) NOT NULL, email VARCHAR(190) NOT NULL, cv_storage_name VARCHAR(80) NOT NULL, cv_original_name VARCHAR(255) NOT NULL, cv_mime VARCHAR(100) NOT NULL, status VARCHAR(20) NOT NULL DEFAULT 'new', created_at VARCHAR(30) NOT NULL)$suffix");
+}
+
+function mmsei_ensure_offers_table(): void {
+    $sqlite = env('DB_DRIVER') === 'sqlite';
+    $id = $sqlite ? 'INTEGER PRIMARY KEY AUTOINCREMENT' : 'INT AUTO_INCREMENT PRIMARY KEY';
+    $suffix = $sqlite ? '' : ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
+    if ($sqlite) {
+        $exists = (int)query("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='mmsei_offers'")->fetchColumn() > 0;
+    } else {
+        $exists = (int)query("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='mmsei_offers'")->fetchColumn() > 0;
+    }
+    db()->exec("CREATE TABLE IF NOT EXISTS mmsei_offers (id $id, badge VARCHAR(80) NOT NULL, title VARCHAR(190) NOT NULL, message TEXT NOT NULL, button_label VARCHAR(80) NOT NULL, active INT NOT NULL DEFAULT 1, popup_enabled INT NOT NULL DEFAULT 1, starts_at VARCHAR(30) NOT NULL, ends_at VARCHAR(30) NOT NULL, created_at VARCHAR(30) NOT NULL, updated_at VARCHAR(30) NOT NULL)$suffix");
+    if (!$exists) {
+        $now = new DateTimeImmutable('now');
+        query('INSERT INTO mmsei_offers (badge,title,message,button_label,active,popup_enabled,starts_at,ends_at,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)', ['FIRST 50 CUSTOMERS','50% off your enrolment','Get 50% off when you are among our first 50 customers. Enrol now and ask our team how to claim this limited offer.','Enrol now',1,1,$now->format('Y-m-d H:i:s'),$now->modify('+14 days')->format('Y-m-d H:i:s'),$now->format('Y-m-d H:i:s'),$now->format('Y-m-d H:i:s')]);
+    }
 }
