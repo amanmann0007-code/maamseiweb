@@ -260,3 +260,11 @@ html[data-theme=dark] .status.closed{background:#303a48;color:#d4dbe5}
 .applicant-card h2{margin:8px 0}
 .applicant-contact{overflow-wrap:anywhere}
 @media(max-width:760px){.job-detail-grid,.job-application-wrap{grid-template-columns:1fr}.job-apply{position:static}}
+.student-login-help{margin:24px 0 0;color:var(--muted)}
+@media(min-width:801px) and (max-width:1150px){
+ body:not(.admin-body) .menu-toggle{display:block;order:1}
+ body:not(.admin-body) .site-header .nav nav{display:none;position:absolute;top:96px;left:0;right:0;margin:0;padding:24px;background:var(--surface-raised,#fff);box-shadow:0 20px 25px #071b4110;border-bottom:1px solid var(--line);align-items:stretch;gap:18px}
+ body:not(.admin-body) .site-header .nav nav.open{display:flex;flex-direction:column}
+ body:not(.admin-body) .nav nav.open>.nav-links{flex-direction:column;align-items:stretch;width:100%;gap:16px}
+ [data-theme=dark] body:not(.admin-body) .site-header .nav nav{background:var(--surface)}
+}

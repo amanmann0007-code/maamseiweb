@@ -221,7 +221,7 @@ try {
   flash('Thank you, '.$input['name'].'. Your enquiry has been received by the institute.'); redirect('/contact');
  }
  if(!in_array($method,['GET','HEAD'])) {http_response_code(405);exit('Method not allowed.');}
- match($path){'/'=>home_page(),'/courses'=>courses_page(),'/about'=>about_page(),'/blog'=>blog_page(),'/faq'=>faq_page(),'/jobs'=>jobs_page(),'/contact'=>contact_page(),'/privacy'=>privacy_page(),default=>(function()use($path){
+ match($path){'/'=>home_page(),'/courses'=>courses_page(),'/about'=>about_page(),'/blog'=>blog_page(),'/faq'=>faq_page(),'/jobs'=>jobs_page(),'/contact'=>contact_page(),'/student-login'=>student_login_page(),'/privacy'=>privacy_page(),default=>(function()use($path){
   if(preg_match('~^/courses/([a-z0-9-]+)$~',$path,$m)) {$c=query('SELECT * FROM mmsei_courses WHERE slug=? AND visible=1',[$m[1]])->fetch();$c?course_page($c):not_found();}
   elseif(preg_match('~^/blog/([a-z0-9-]+)$~',$path,$m)) {$p=query("SELECT * FROM mmsei_posts WHERE slug=? AND status='published' AND published_at<=?",[$m[1],date('Y-m-d H:i:s')])->fetch();$p?article_page($p):not_found();}
   elseif(preg_match('~^/jobs/([a-z0-9-]+)/apply$~',$path,$m)) {$job=query("SELECT * FROM mmsei_jobs WHERE slug=? AND status='published' AND published_at<=? AND (deadline='' OR deadline>=?)",[$m[1],date('Y-m-d H:i:s'),date('Y-m-d')])->fetch();$job?job_application_page($job):not_found();}
