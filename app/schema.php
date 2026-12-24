@@ -15,6 +15,7 @@ function mmsei_ensure_schema(): void {
     mmsei_ensure_job_applications_table();
     mmsei_ensure_offers_table();
     if ($n < 6) mmsei_install_schema();
+    mmsei_update_dca_adca_article();
     // Migrate the previously configured Google Business Profile URL to the
     // current listing, while preserving any custom URL saved by an admin.
     query('UPDATE mmsei_settings SET value=? WHERE name=? AND value IN (?,?)', [
@@ -23,6 +24,93 @@ function mmsei_ensure_schema(): void {
         '',
         'https://share.google/8184Dcvg7KukVmYRI',
     ]);
+}
+
+// Repair the previously published comparison using the institute's course
+// records for current fees and durations. Changes are limited to this post.
+function mmsei_update_dca_adca_article(): void {
+    $post = query('SELECT id,body,published_at,updated_at FROM mmsei_posts WHERE slug=?', ['dca-adca-course-in-banga'])->fetch();
+    if (!$post) return;
+    $body = preg_replace_callback(
+        '~href=(["\'])(?:https?://(?:www\.)?maanmsei\.com)?/courses/(dca|adca)\1~i',
+        function ($m) {
+            $slug = strtolower($m[2]) === 'dca'
+                ? 'diploma-in-computer-applications-dca'
+                : 'advanced-diploma-in-computer-applications-adca';
+            return 'href='.$m[1].'/courses/'.$slug.$m[1];
+        },
+        $post['body']
+    );
+    $body = preg_replace('~<p\\b[^>]*>\\s*(?:<em\\b[^>]*>)?\\s*Last updated:\\s*18 December 2026\\s*(?:</em>)?\\s*</p>~iu', '', $body);
+    $body = str_replace(
+        [
+            'DCA commonly takes about 6 months, though some institutes offer different durations. Ask your institute for its exact schedule.',
+            'Many private institutes run ADCA for around 12 months. NIELIT lists its own Advance Diploma in Computer Applications as a six-month course for graduates.',
+            'At MAAN Multi Skill Education Institute, current fees are just 18,000 INR of DCA for 1 year and 20,000 INR of ADCA for 1 year. Contact us for the latest batch and fee information.',
+            'DCA is the shorter, foundation-level diploma. ADCA is the longer, more advanced diploma.',
+        ],
+        [
+            'DCA duration at MAAN: {{maan_dca_duration}}. Contact us for the current batch schedule.',
+            'ADCA duration at MAAN: {{maan_adca_duration}}. Contact us for the current batch schedule.',
+            'MAAN DCA fee: {{maan_dca_fee}}. ADCA fee: {{maan_adca_fee}}. DCA duration: {{maan_dca_duration}}. ADCA duration: {{maan_adca_duration}}. Contact us to confirm the current batch.',
+            'DCA focuses on foundational computer applications. ADCA builds on those foundations with more advanced topics.',
+        ],
+        $body
+    );
+    // The editor may have wrapped parts of the sentences in formatting tags.
+    $doc = new DOMDocument();
+    $previous = libxml_use_internal_errors(true);
+    $doc->loadHTML('<?xml encoding="UTF-8"><div>'.$body.'</div>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD | LIBXML_NONET);
+    libxml_clear_errors();
+    libxml_use_internal_errors($previous);
+    $xpath = new DOMXPath($doc);
+    $changed = false;
+    foreach ($xpath->query('//p') as $paragraph) {
+        $text = preg_replace('/\s+/u', ' ', trim($paragraph->textContent));
+        $replacement = null;
+        if (str_starts_with($text, 'DCA commonly takes about 6 months')) {
+            $replacement = 'DCA duration at MAAN: {{maan_dca_duration}}. Contact us for the current batch schedule.';
+        } elseif (str_starts_with($text, 'Many private institutes run ADCA for around 12 months')) {
+            $replacement = 'ADCA duration at MAAN: {{maan_adca_duration}}. Contact us for the current batch schedule.';
+        } elseif (str_starts_with($text, 'At MAAN Multi Skill Education Institute, current fees') && str_contains($text, '18,000')) {
+            $replacement = 'MAAN DCA fee: {{maan_dca_fee}}. ADCA fee: {{maan_adca_fee}}. DCA duration: {{maan_dca_duration}}. ADCA duration: {{maan_adca_duration}}. Contact us to confirm the current batch.';
+        } elseif ($text === 'Last updated: 18 December 2026') {
+            $paragraph->parentNode->removeChild($paragraph);
+            $changed = true;
+        }
+        if ($replacement !== null) {
+            while ($paragraph->firstChild) $paragraph->removeChild($paragraph->firstChild);
+            $paragraph->appendChild($doc->createTextNode($replacement));
+            $changed = true;
+        }
+    }
+    foreach ($xpath->query('//tr') as $row) {
+        $cells = $xpath->query('./th|./td', $row);
+        if ($cells->length < 3 || trim($cells->item(0)->textContent) !== 'Duration (typical)') continue;
+        foreach ([0=>'Duration at MAAN', 1=>'{{maan_dca_duration}}', 2=>'{{maan_adca_duration}}'] as $i=>$value) {
+            $cell = $cells->item($i);
+            while ($cell->firstChild) $cell->removeChild($cell->firstChild);
+            $cell->appendChild($doc->createTextNode($value));
+        }
+        $changed = true;
+    }
+    if ($changed) {
+        $body = '';
+        foreach ($doc->documentElement->childNodes as $child) $body .= $doc->saveHTML($child);
+    }
+    if ($body !== $post['body']) {
+        // Keep the original article available for recovery before updating it.
+        $backupName = 'dca_adca_article_original_v1';
+        if (!query('SELECT name FROM mmsei_settings WHERE name=?', [$backupName])->fetch()) {
+            try {
+                query('INSERT INTO mmsei_settings (name,value) VALUES (?,?)', [$backupName, $post['body']]);
+            } catch (PDOException $error) {
+                if (!query('SELECT name FROM mmsei_settings WHERE name=?', [$backupName])->fetch()) throw $error;
+            }
+        }
+        $updated = max(date('Y-m-d H:i:s'), $post['published_at'], $post['updated_at']);
+        query('UPDATE mmsei_posts SET body=?,updated_at=? WHERE id=?', [$body, $updated, $post['id']]);
+    }
 }
 
 function mmsei_install_schema(): void {

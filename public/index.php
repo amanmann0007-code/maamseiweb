@@ -27,6 +27,11 @@ header("Content-Security-Policy: default-src 'self'; script-src 'self'{$googlePo
 header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
 if(str_starts_with(base_url(),'https://')) header('Strict-Transport-Security: max-age=31536000');
 if($path!=='/'&&str_ends_with($path,'/')) { header('Location: '.url(rtrim($path,'/')),true,301); exit; }
+if($path==='/student-login') { header('Location: https://crm.maanmsei.com/student/login',true,301); exit; }
+if($path==='/courses/dca'||$path==='/courses/adca') {
+ $destination=$path==='/courses/dca'?'diploma-in-computer-applications-dca':'advanced-diploma-in-computer-applications-adca';
+ header('Location: '.url('/courses/'.$destination),true,301); exit;
+}
 $method=$_SERVER['REQUEST_METHOD'];
 require ROOT.'/app/promotions.php'; require ROOT.'/app/layout.php'; require ROOT.'/app/pages.php'; require ROOT.'/app/admin.php'; require ROOT.'/app/jobs.php'; require ROOT.'/app/job-applications.php'; require ROOT.'/app/certificates.php'; require ROOT.'/app/contact-security.php'; require ROOT.'/app/sitemap.php'; require ROOT.'/app/indexnow.php';
 function rate_limit(string $kind,int $limit,int $window): bool {
@@ -221,7 +226,7 @@ try {
   flash('Thank you, '.$input['name'].'. Your enquiry has been received by the institute.'); redirect('/contact');
  }
  if(!in_array($method,['GET','HEAD'])) {http_response_code(405);exit('Method not allowed.');}
- match($path){'/'=>home_page(),'/courses'=>courses_page(),'/about'=>about_page(),'/blog'=>blog_page(),'/faq'=>faq_page(),'/jobs'=>jobs_page(),'/contact'=>contact_page(),'/student-login'=>student_login_page(),'/privacy'=>privacy_page(),default=>(function()use($path){
+ match($path){'/'=>home_page(),'/courses'=>courses_page(),'/about'=>about_page(),'/blog'=>blog_page(),'/faq'=>faq_page(),'/jobs'=>jobs_page(),'/contact'=>contact_page(),'/privacy'=>privacy_page(),default=>(function()use($path){
   if(preg_match('~^/courses/([a-z0-9-]+)$~',$path,$m)) {$c=query('SELECT * FROM mmsei_courses WHERE slug=? AND visible=1',[$m[1]])->fetch();$c?course_page($c):not_found();}
   elseif(preg_match('~^/blog/([a-z0-9-]+)$~',$path,$m)) {$p=query("SELECT * FROM mmsei_posts WHERE slug=? AND status='published' AND published_at<=?",[$m[1],date('Y-m-d H:i:s')])->fetch();$p?article_page($p):not_found();}
   elseif(preg_match('~^/jobs/([a-z0-9-]+)/apply$~',$path,$m)) {$job=query("SELECT * FROM mmsei_jobs WHERE slug=? AND status='published' AND published_at<=? AND (deadline='' OR deadline>=?)",[$m[1],date('Y-m-d H:i:s'),date('Y-m-d')])->fetch();$job?job_application_page($job):not_found();}
