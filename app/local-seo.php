@@ -9,7 +9,15 @@ function local_region(): string {
 }
 
 function local_address(): string {
-    return trim(setting('address')) ?: 'Near Baba Gola Park, Banga, Punjab 144505';
+    return trim(setting('address')) ?: 'Near Baba Gola Park, Masanda Patti, Banga, Punjab 144505';
+}
+
+function local_opening_hours(): string {
+    return 'Monday–Saturday, 10:00 am–5:00 pm (IST)';
+}
+
+function local_service_areas(): array {
+    return ['Banga','Nawanshahr','Phagwara','Behram','Mukandpur','Garhshankar'];
 }
 
 function local_place(): string {
@@ -41,7 +49,7 @@ function local_home_section(): void { ?>
     </div>
     <div class="local-panel reveal"><span class="eyebrow">VISIT OR CONTACT</span><h3>Find MAAN in <?=e(local_city())?></h3>
      <address><?=e(local_address())?></address>
-     <p>Contact our team to confirm batch availability and a suitable time to visit.</p>
+     <p>Opening hours: <?=e(local_opening_hours())?>. Contact our team to confirm batch availability.</p>
      <div class="actions">
       <a class="button" href="<?=e(maps_directions_url())?>" target="_blank" rel="noopener noreferrer">Get directions <span aria-hidden="true">↗</span></a>
       <?php if($phone=setting('phone')): ?><a class="button button-outline" href="tel:<?=e('+'.contact_digits())?>">Call <?=e($phone)?></a><?php endif; ?>

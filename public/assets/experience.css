@@ -289,5 +289,6 @@ html[data-theme=dark] .status.closed{background:#303a48;color:#d4dbe5}
 .local-course-section{padding-top:0}
 .local-course-section .local-panel{max-width:850px}
 .local-course-section .local-panel h3{margin-top:26px}
+.footer-hours{font-size:.9rem;margin:8px 0 16px}
 [data-theme=dark] .local-panel{background:var(--surface)}
 @media(max-width:700px){.local-grid{grid-template-columns:1fr}.local-panel .actions{flex-wrap:wrap}}

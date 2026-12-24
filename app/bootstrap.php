@@ -90,7 +90,7 @@ function social_profiles(): array {
         ['name'=>'YouTube','url'=>'https://www.youtube.com/@MAANMULTISKILLEDUCATIONINSTITU','icon'=>'youtube'],
     ];
 }
-function maps_directions_url(): string { return 'https://www.google.com/maps/dir/?api=1&destination='.rawurlencode('MAAN MULTI SKILL EDUCATION INSTITUTE, '.(trim(setting('address'))?:'Near Baba Gola Park, Banga, Punjab 144505')); }
+function maps_directions_url(): string { return 'https://www.google.com/maps/dir/?api=1&destination='.rawurlencode('MAAN MULTI SKILL EDUCATION INSTITUTE, '.(trim(setting('address'))?:'Near Baba Gola Park, Masanda Patti, Banga, Punjab 144505')); }
 function maps_embed_url(): string { return 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d13653.021402199169!2d75.98115585000001!3d31.185932499999996!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x391a935e71841669%3A0x578f063ff7d1288e!2sMAAN%20MULTI%20SKILL%20EDUCATION%20INSTITUTE!5e0!3m2!1sen!2sin!4v1797581339667!5m2!1sen!2sin'; }
 function csrf(): string { return '<input type="hidden" name="csrf" value="' . e($_SESSION['csrf']) . '">'; }
 function verify_csrf(): void {

@@ -15,6 +15,7 @@ function mmsei_ensure_schema(): void {
     mmsei_ensure_job_applications_table();
     mmsei_ensure_offers_table();
     if ($n < 6) mmsei_install_schema();
+    mmsei_update_institute_address();
     mmsei_update_dca_adca_article();
     // Migrate the previously configured Google Business Profile URL to the
     // current listing, while preserving any custom URL saved by an admin.
@@ -24,6 +25,23 @@ function mmsei_ensure_schema(): void {
         '',
         'https://share.google/8184Dcvg7KukVmYRI',
     ]);
+}
+
+// Apply the requested street-address update once. Admin edits remain possible.
+function mmsei_update_institute_address(): void {
+    $version='institute_address_masanda_patti_v1';
+    if (query('SELECT name FROM mmsei_settings WHERE name=?', [$version])->fetch()) return;
+    $address='Near Baba Gola Park, Masanda Patti, Banga, Punjab 144505';
+    if (query('SELECT name FROM mmsei_settings WHERE name=?', ['address'])->fetch()) {
+        query('UPDATE mmsei_settings SET value=? WHERE name=?', [$address, 'address']);
+    } else {
+        query('INSERT INTO mmsei_settings (name,value) VALUES (?,?)', ['address', $address]);
+    }
+    try {
+        query('INSERT INTO mmsei_settings (name,value) VALUES (?,?)', [$version, '1']);
+    } catch (PDOException $error) {
+        if (!query('SELECT name FROM mmsei_settings WHERE name=?', [$version])->fetch()) throw $error;
+    }
 }
 
 // Repair the previously published comparison using the institute's course
