@@ -274,3 +274,20 @@ html[data-theme=dark] .status.closed{background:#303a48;color:#d4dbe5}
 .hero-copy .hero-slogan{font-family:Manrope,Arial,sans-serif;color:var(--blue);font-size:clamp(1.15rem,2vw,1.65rem);font-weight:750;line-height:1.3;margin-bottom:18px}
 @media(max-width:600px){.hero .home-local-heading{font-size:clamp(2.1rem,9vw,3.25rem)}}
 [data-theme=dark] .hero-copy .hero-slogan{color:#8fb7ff}
+
+.local-section{background:var(--light)}
+.local-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.local-panel{background:var(--surface,#fff);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(24px,3.5vw,44px);box-shadow:var(--shadow);min-width:0}
+.local-panel h3{font-size:1.5rem}
+.local-panel address{font-style:normal;font-weight:700;margin-bottom:16px;color:var(--heading,var(--navy))}
+.local-panel p{color:var(--muted);margin-bottom:18px}
+.local-course-links{list-style:none;padding:0;margin:0 0 20px}
+.local-course-links li{border-bottom:1px solid var(--line)}
+.local-course-links a{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;font-weight:650;color:var(--heading,var(--navy))}
+.local-course-links a:hover,.local-course-links a:focus-visible{color:var(--blue)}
+.local-links{display:flex;flex-wrap:wrap;gap:12px 20px;margin-top:20px}
+.local-course-section{padding-top:0}
+.local-course-section .local-panel{max-width:850px}
+.local-course-section .local-panel h3{margin-top:26px}
+[data-theme=dark] .local-panel{background:var(--surface)}
+@media(max-width:700px){.local-grid{grid-template-columns:1fr}.local-panel .actions{flex-wrap:wrap}}

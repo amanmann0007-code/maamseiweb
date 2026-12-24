@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__.'/tracking.php';
+require_once __DIR__.'/local-seo.php';
 function page_header(string $title, string $description, string $path, array $structured = [], bool $noindex = false): void {
  $admin = str_starts_with($path, '/admin');
  $offer = $admin ? null : active_offer();
@@ -7,14 +8,9 @@ function page_header(string $title, string $description, string $path, array $st
   $org=['@context'=>'https://schema.org','@type'=>'EducationalOrganization','@id'=>url('/#institute'),'name'=>'MAAN MULTI SKILL EDUCATION INSTITUTE','url'=>url(),'logo'=>url('/assets/logo.webp'),'image'=>url('/assets/og-maan.jpg'),'slogan'=>'SKILLS TODAY, A BRIGHTER TOMORROW'];
   if(setting('email')) $org['email']=setting('email');
   if(setting('phone')) $org['telephone']='+'.contact_digits();
-  if(setting('city')||setting('address')) {
-   $org['@type']=['EducationalOrganization','LocalBusiness'];
-   $org['address']=['@type'=>'PostalAddress','streetAddress'=>setting('address'),'addressLocality'=>setting('city')];
-   if(setting('region')) $org['address']['addressRegion']=setting('region');
-   if(setting('postal_code')) $org['address']['postalCode']=setting('postal_code');
-   if(setting('country')) $org['address']['addressCountry']=setting('country');
-   $org['hasMap']=maps_directions_url();
-  }
+  $org['@type']=['EducationalOrganization','LocalBusiness'];
+  $org['address']=local_postal_address();
+  $org['hasMap']=maps_directions_url();
   $sameAs=array_column(social_profiles(),'url');
   if($profile=google_profile_url()) $sameAs[]=$profile;
   $org['sameAs']=$sameAs;
