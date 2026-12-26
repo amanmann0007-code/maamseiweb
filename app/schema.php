@@ -15,6 +15,7 @@ function mmsei_ensure_schema(): void {
     mmsei_ensure_job_applications_table();
     mmsei_ensure_offers_table();
     if ($n < 6) mmsei_install_schema();
+    mmsei_ensure_whatsapp_preferences_table();
     mmsei_update_institute_address();
     mmsei_update_dca_adca_article();
     // Migrate the previously configured Google Business Profile URL to the
@@ -25,6 +26,11 @@ function mmsei_ensure_schema(): void {
         '',
         'https://share.google/8184Dcvg7KukVmYRI',
     ]);
+}
+
+function mmsei_ensure_whatsapp_preferences_table(): void {
+    $suffix=env('DB_DRIVER')==='sqlite' ? '' : ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
+    db()->exec("CREATE TABLE IF NOT EXISTS mmsei_whatsapp_preferences (enquiry_id INT PRIMARY KEY, phone_key VARCHAR(40) NOT NULL, service_opt_in INT NOT NULL DEFAULT 0, marketing_opt_in INT NOT NULL DEFAULT 0, consented_at VARCHAR(30) NOT NULL, notice_version VARCHAR(40) NOT NULL, revoked_at VARCHAR(30) NOT NULL DEFAULT '')".$suffix);
 }
 
 // Apply the requested street-address update once. Admin edits remain possible.

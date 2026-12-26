@@ -78,6 +78,10 @@ function contact_digits(): string {
     return $digits;
 }
 function whatsapp_url(): string { return 'https://wa.me/15557082737'; }
+function whatsapp_phone_key(string $phone): string {
+    $digits=preg_replace('/\D/','',$phone);
+    return strlen($digits)===10 ? '91'.$digits : $digits;
+}
 function google_profile_url(): string {
     $value=setting('google_profile_url'); $parts=parse_url($value);
     return ($parts['scheme']??'')==='https' && in_array(strtolower($parts['host']??''),['share.google','www.google.com','maps.google.com','maps.app.goo.gl','g.page'],true) ? $value : '';

@@ -290,6 +290,10 @@ html[data-theme=dark] .status.closed{background:#303a48;color:#d4dbe5}
 .local-course-section .local-panel{max-width:850px}
 .local-course-section .local-panel h3{margin-top:26px}
 .footer-hours{font-size:.9rem;margin:8px 0 16px}
+.whatsapp-preferences{border:1px solid var(--line);border-radius:12px;padding:16px;margin:16px 0;min-width:0}
+.whatsapp-preferences legend{font-weight:700;padding:0 6px}
+.whatsapp-preferences .checkbox-label{margin-bottom:10px}
+.whatsapp-preferences .field-help{margin:0}
 .fa-whatsapp:before{content:'\f232'}
 .topbar-contact .social-topbar-link .fa-whatsapp{font-size:17px;color:inherit}
 [data-theme=dark] .local-panel{background:var(--surface)}

@@ -165,7 +165,16 @@ try {
     flash('Course saved.'); redirect('/admin/courses');
    }
    if($path==='/admin/enquiries/update') { $status=(string)($_POST['status']??''); if(in_array($status,['new','contacted','closed'])) query('UPDATE mmsei_enquiries SET status=? WHERE id=?',[$status,(int)($_POST['id']??0)]); flash('Enquiry updated.'); redirect('/admin/enquiries'); }
-   if($path==='/admin/enquiries/delete') {query('DELETE FROM mmsei_enquiries WHERE id=?',[(int)($_POST['id']??0)]);flash('Enquiry deleted.');redirect('/admin/enquiries');}
+   if($path==='/admin/enquiries/delete') {
+    $id=(int)($_POST['id']??0);
+    query('DELETE FROM mmsei_whatsapp_preferences WHERE enquiry_id=?',[$id]);
+    query('DELETE FROM mmsei_enquiries WHERE id=?',[$id]); flash('Enquiry deleted.'); redirect('/admin/enquiries');
+   }
+   if($path==='/admin/enquiries/revoke-whatsapp') {
+    $preference=query('SELECT phone_key FROM mmsei_whatsapp_preferences WHERE enquiry_id=?',[(int)($_POST['id']??0)])->fetch();
+    if($preference) query("UPDATE mmsei_whatsapp_preferences SET revoked_at=? WHERE phone_key=? AND revoked_at=''",[date('Y-m-d H:i:s'),$preference['phone_key']]);
+    flash('WhatsApp permissions withdrawn for this number.'); redirect('/admin/enquiries');
+   }
    if($path==='/admin/settings') { $settings=post_fields(['city','address','phone','email','region','postal_code','country','google_profile_url']); if($settings['google_profile_url']!==''){ $profileParts=parse_url($settings['google_profile_url']); if(($profileParts['scheme']??'')!=='https'||!in_array(strtolower($profileParts['host']??''),['share.google','www.google.com','maps.google.com','maps.app.goo.gl','g.page'],true)){http_response_code(422);admin_settings('Enter a valid HTTPS Google Business Profile link.');exit;} } if(($settings['email']&&!filter_var($settings['email'],FILTER_VALIDATE_EMAIL))||max(array_map('strlen',$settings))>500) {http_response_code(422);admin_settings('Check your contact details and email format.');exit;} foreach($settings as $key=>$value){if(query('SELECT name FROM mmsei_settings WHERE name=?',[$key])->fetch())query('UPDATE mmsei_settings SET value=? WHERE name=?',[$value,$key]);else query('INSERT INTO mmsei_settings (name,value) VALUES (?,?)',[$key,$value]);} flash('Institute details saved.');redirect('/admin/settings'); }
    http_response_code(405); exit('Method not allowed.');
   }
@@ -210,7 +219,7 @@ try {
   flash('Thank you, '.$values['name'].'. Your application has been submitted.'); redirect('/jobs/'.$job['slug'].'/apply');
  }
  if($method==='POST'&&$path==='/contact') {
-  $input=post_fields(['name','email','phone','course','message','consent']); $errors=[];
+  $input=post_fields(['name','email','phone','course','message','consent','whatsapp_service','whatsapp_marketing']); $errors=[];
   if(!empty($_POST['website'])) { http_response_code(422); contact_page(['Please submit the form again.'],$input); exit; }
   if(!rate_limit('contact-submit',20,900)) {http_response_code(429);header('Retry-After: 900');contact_page(['Too many submission attempts. Please try again in 15 minutes.'],$input);exit;}
   if(!verify_contact_captcha($_POST['captcha_id']??null,$_POST['captcha_answer']??null)) $errors[]='Please answer the new quick maths question below. The previous answer was incorrect, missing, or expired.';
@@ -222,7 +231,17 @@ try {
   if($input['course']!=='Help me choose'&&!query('SELECT id FROM mmsei_courses WHERE title=? AND visible=1',[$input['course']])->fetch()) $errors[]='Choose a current course or Help me choose.';
   if($errors) {http_response_code(422);contact_page($errors,$input);exit;}
   if(!rate_limit('enquiry',5,3600)) {http_response_code(429);contact_page(['Too many enquiries were sent from this connection. Please try again later.'],$input);exit;}
-  query('INSERT INTO mmsei_enquiries (name,email,phone,course,message,created_at) VALUES (?,?,?,?,?,?)',[$input['name'],$input['email'],$input['phone'],$input['course'],$input['message'],date('Y-m-d H:i:s')]);
+  $created=date('Y-m-d H:i:s');
+  db()->beginTransaction();
+  try {
+   query('INSERT INTO mmsei_enquiries (name,email,phone,course,message,created_at) VALUES (?,?,?,?,?,?)',[$input['name'],$input['email'],$input['phone'],$input['course'],$input['message'],$created]);
+   $enquiryId=db()->lastInsertId();
+   query('INSERT INTO mmsei_whatsapp_preferences (enquiry_id,phone_key,service_opt_in,marketing_opt_in,consented_at,notice_version) VALUES (?,?,?,?,?,?)',[$enquiryId,whatsapp_phone_key($input['phone']),(int)($input['whatsapp_service']==='1'),(int)($input['whatsapp_marketing']==='1'),$created,'whatsapp-consent-v1']);
+   db()->commit();
+  } catch(Throwable $error) {
+   if(db()->inTransaction()) db()->rollBack();
+   throw $error;
+  }
   flash('Thank you, '.$input['name'].'. Your enquiry has been received by the institute.'); redirect('/contact');
  }
  if(!in_array($method,['GET','HEAD'])) {http_response_code(405);exit('Method not allowed.');}
