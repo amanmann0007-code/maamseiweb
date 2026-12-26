@@ -73,11 +73,11 @@ function setting(string $key, string $default = ''): string {
 }
 function contact_digits(): string {
     $digits=preg_replace('/\D/','',setting('phone'));
-    // Local Indian numbers need the country code for WhatsApp and click-to-call.
+    // Local Indian numbers need the country code for click-to-call.
     if(strlen($digits)===10) $digits='91'.$digits;
     return $digits;
 }
-function whatsapp_url(): string { $digits=contact_digits(); return strlen($digits)>=8 && strlen($digits)<=15 ? 'https://wa.me/'.$digits : ''; }
+function whatsapp_url(): string { return 'https://wa.me/15557082737'; }
 function google_profile_url(): string {
     $value=setting('google_profile_url'); $parts=parse_url($value);
     return ($parts['scheme']??'')==='https' && in_array(strtolower($parts['host']??''),['share.google','www.google.com','maps.google.com','maps.app.goo.gl','g.page'],true) ? $value : '';
