@@ -294,6 +294,22 @@ html[data-theme=dark] .status.closed{background:#303a48;color:#d4dbe5}
 .whatsapp-preferences legend{font-weight:700;padding:0 6px}
 .whatsapp-preferences .checkbox-label{margin-bottom:10px}
 .whatsapp-preferences .field-help{margin:0}
+
+.owner-story{background:var(--light)}
+.owner-story-grid{display:grid;grid-template-columns:minmax(230px,360px) minmax(0,1fr);gap:clamp(32px,6vw,88px);align-items:start}
+.owner-portrait{margin:0;position:sticky;top:110px;min-width:0}
+.owner-frame{position:relative;isolation:isolate;overflow:hidden;padding:4px;border-radius:26px;background:#155fe8;box-shadow:0 18px 42px #071b412b}
+.owner-frame::before{content:"";position:absolute;inset:-100%;background:conic-gradient(#155fe8,#57c6ef,#f6bc39,#155fe8);animation:owner-border-turn 9s linear infinite;z-index:-1}
+.owner-frame img{position:relative;width:100%;height:auto;border-radius:22px;display:block}
+.owner-portrait figcaption{display:flex;flex-direction:column;gap:3px;margin:18px 4px 0}
+.owner-portrait figcaption strong{font-family:Manrope,Arial,sans-serif;font-size:1.35rem;color:var(--heading,var(--navy))}
+.owner-portrait figcaption span{font-size:.95rem;color:var(--muted)}
+.owner-narrative h3{margin:28px 0 10px}
+.owner-narrative p{max-width:72ch}
+@keyframes owner-border-turn{to{transform:rotate(360deg)}}
+[data-motion=off] .owner-frame::before,[data-motion=reduced] .owner-frame::before{animation:none}
+@media(prefers-reduced-motion:reduce){.owner-frame::before{animation:none}}
+@media(max-width:760px){.owner-story-grid{grid-template-columns:1fr;gap:30px}.owner-portrait{position:static;max-width:360px}}
 .fa-whatsapp:before{content:'\f232'}
 .topbar-contact .social-topbar-link .fa-whatsapp{font-size:17px;color:inherit}
 [data-theme=dark] .local-panel{background:var(--surface)}
