@@ -17,6 +17,7 @@ header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: strict-origin-when-cross-origin');
 header('X-Frame-Options: SAMEORIGIN');
 $path=rawurldecode(parse_url($_SERVER['REQUEST_URI'],PHP_URL_PATH)?:'/');
+if($path==='/cdn-cgi/l/email-protection') { header('Location: '.url('/contact'),true,301); exit; }
 define('CSP_NONCE',base64_encode(random_bytes(24)));
 $privatePage=str_starts_with($path,'/admin')||str_starts_with($path,'/verify-certificate')||preg_match('~^/jobs/[a-z0-9-]+/apply$~',$path)===1;
 $googlePolicy=$privatePage ? '' : " 'nonce-".CSP_NONCE."' https://www.googletagmanager.com";
