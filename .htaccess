@@ -8,6 +8,10 @@ DirectoryIndex index.php
 
 RewriteEngine On
 
+# Consolidate the www host into the preferred public URL.
+RewriteCond %{HTTP_HOST} ^www\.maanmsei\.com(?::[0-9]+)?$ [NC]
+RewriteRule ^ https://maanmsei.com%{REQUEST_URI} [R=301,L,NE]
+
 # Protect private files and application folders.
 RewriteRule (^|/)\. - [F,L]
 RewriteRule ^(?:app|storage|scripts|tests|release|hosting|vendor|node_modules)(?:/|$) - [F,L,NC]

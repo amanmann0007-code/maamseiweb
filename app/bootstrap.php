@@ -31,7 +31,13 @@ function env(string $key, string $default = ''): string {
 date_default_timezone_set(env('APP_TIMEZONE') ?: 'Asia/Kolkata');
 function e($value): string { return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
 function slug(string $value): string { return trim(preg_replace('/[^a-z0-9]+/', '-', strtolower($value)), '-'); }
-function base_url(): string { return rtrim(env('APP_URL', 'http://127.0.0.1:8080'), '/'); }
+function base_url(): string {
+    $default=env('APP_ENV')==='production' ? 'https://maanmsei.com' : 'http://127.0.0.1:8080';
+    $configured=rtrim(env('APP_URL', $default), '/');
+    $host=strtolower((string)parse_url($configured, PHP_URL_HOST));
+    if(in_array($host,['maanmsei.com','www.maanmsei.com'],true)) return 'https://maanmsei.com';
+    return $configured;
+}
 function url(string $path = ''): string { return base_url() . '/' . ltrim($path, '/'); }
 function email_contact_link(string $email, string $class = '', bool $withIcon = false): string {
     $classes = trim('email-contact ' . $class);
